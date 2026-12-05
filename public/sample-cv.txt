@@ -1,0 +1,7 @@
+Name: Aarav Mehta
+Target role: Full-stack engineering internship
+Education: B.Tech in Computer Science
+Skills: TypeScript, React, Node.js, APIs, SQL
+Interests: Developer tools, Open source, Fintech
+City: Bengaluru
+Project: I built a TypeScript dashboard that connects to a REST API and surfaces job processing errors.

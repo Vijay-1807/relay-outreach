@@ -1,0 +1,8 @@
+node_modules/
+.relay/
+.env
+.env.*
+*.docx
+*.log
+dist/
+SUBMISSION.md

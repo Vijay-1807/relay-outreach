@@ -1,0 +1,117 @@
+[
+  {
+    "company": "Reclaim Protocol", "sector": "Developer tools", "location": "Hyderabad, India", "color": "lavender",
+    "source": "https://www.ycombinator.com/companies/reclaim-protocol", "site": "https://reclaimprotocol.org",
+    "productFocus": "privacy-preserving verification for education, employment and retail loyalty",
+    "summary": "Reclaim Protocol uses cryptographic proofs to verify real-world records while keeping underlying personal data private.",
+    "topics": ["Developer tools", "APIs", "Security", "Backend", "Open source"],
+    "founders": [
+      {"id": "madhavan-malolan", "name": "Madhavan Malolan", "role": "Founder", "bio": "Leads product, engineering and research at Reclaim Protocol. His team applies cryptography to make third-party verification more accessible."},
+      {"id": "sriharsha-karamchati", "name": "Sriharsha Karamchati", "role": "Co-founder", "bio": "Works on zkTLS, verifiable AI sessions and authentication for agents."}
+    ]
+  },
+  {
+    "company": "Razorpay", "sector": "Fintech", "location": "Bengaluru, India", "color": "blue",
+    "source": "https://www.ycombinator.com/companies/razorpay", "site": "https://razorpay.com",
+    "productFocus": "payment infrastructure for Indian businesses, from checkout to payouts",
+    "summary": "Razorpay started with online payments and expanded into payments and banking products for Indian businesses.",
+    "topics": ["Fintech", "APIs", "Backend", "Security"],
+    "founders": [
+      {"id": "harshil-mathur", "name": "Harshil Mathur", "role": "Co-founder & CEO", "bio": "Started Razorpay with Shashank Kumar in 2014 to make online payments accessible to Indian startups and small businesses."},
+      {"id": "shashank-kumar", "name": "Shashank Kumar", "role": "Co-founder", "bio": "Co-founded Razorpay and helped build its early payments product for Indian businesses."}
+    ]
+  },
+  {
+    "company": "Cashfree Payments", "sector": "Fintech", "location": "Bengaluru, India", "color": "mint",
+    "source": "https://www.ycombinator.com/companies/cashfree-payments", "site": "https://www.cashfree.com",
+    "productFocus": "payments and banking infrastructure for Indian businesses",
+    "summary": "Cashfree builds payment and banking infrastructure and integrates with merchant platforms including Shopify and Wix.",
+    "topics": ["Fintech", "APIs", "Backend", "E-commerce"],
+    "founders": [
+      {"id": "akash-sinha", "name": "Akash Sinha", "role": "Founder", "bio": "Co-founded Cashfree Payments. The company builds payment infrastructure and integrations for digital businesses in India."},
+      {"id": "reeju-datta", "name": "Reeju Datta", "role": "Founder", "bio": "Co-founded Cashfree Payments, a payments infrastructure company that participated in YC Summer 2017."}
+    ]
+  },
+  {
+    "company": "HyperVerge", "sector": "Identity & AI", "location": "Bengaluru, India", "color": "peach",
+    "source": "https://www.hyperverge.co/about-us", "site": "https://www.hyperverge.co",
+    "productFocus": "identity verification and digital onboarding",
+    "summary": "HyperVerge builds AI-assisted identity verification and onboarding products, with offices in Bengaluru and other Indian cities.",
+    "topics": ["Machine learning", "Security", "APIs", "Fintech"],
+    "founders": [
+      {"id": "vignesh-krishnakumar", "name": "Vignesh Krishnakumar", "role": "Co-founder & CTO", "bio": "Leads technology at HyperVerge, working on the engineering behind the company’s identity verification products."}
+    ]
+  },
+  {
+    "company": "Loop Health", "sector": "Healthcare", "location": "Pune, India", "color": "mint",
+    "source": "https://www.ycombinator.com/companies/loop-health", "site": "https://www.loophealth.com",
+    "productFocus": "combining primary care with employer health coverage",
+    "summary": "Loop Health combines employer-funded insurance with primary care and telemedicine for teams in India.",
+    "topics": ["Healthcare", "APIs", "Product engineering"],
+    "founders": [
+      {"id": "ryan-singh", "name": "Ryan Singh", "role": "Co-founder", "bio": "Built Loop Health with a team in Pune. Previously co-founded the iVenture Accelerator and worked in entrepreneurship education at UIUC.", "education": ["University of Illinois at Urbana-Champaign", "UIUC"], "experience": ["iVenture Accelerator"]}
+    ]
+  },
+  {
+    "company": "FamPay", "sector": "Fintech", "location": "Bengaluru, India", "color": "amber",
+    "source": "https://www.ycombinator.com/companies/fampay", "site": "https://www.famapp.in",
+    "productFocus": "accessible payments for teenagers and families",
+    "summary": "FamPay started with payments for teens, giving families an alternative to setting up a traditional bank account for younger users.",
+    "topics": ["Fintech", "Security", "Product engineering"],
+    "founders": [
+      {"id": "sambhav-jain", "name": "Sambhav Jain", "role": "Founder", "bio": "Co-founded FamPay to make digital payments accessible for teenagers in India."},
+      {"id": "kush-taneja", "name": "Kush Taneja", "role": "Founder", "bio": "Co-founded FamPay, which joined Y Combinator in the Summer 2019 batch."}
+    ]
+  },
+  {
+    "company": "Zoko", "sector": "Commerce", "location": "Bengaluru, India", "color": "mint",
+    "source": "https://www.ycombinator.com/companies/zoko", "site": "https://www.zoko.io",
+    "productFocus": "WhatsApp commerce integrations for Shopify merchants",
+    "summary": "Zoko connects WhatsApp conversations to commerce workflows for Shopify merchants.",
+    "topics": ["E-commerce", "APIs", "Product engineering"],
+    "publicContact": {"address": "founders@zoko.io", "type": "Published shared founders inbox", "source": "https://www.ycombinator.com/companies/zoko", "checkedOn": "2026-12-05", "verification": "Domain MX observed. Mailbox unverified."},
+    "founders": [
+      {"id": "arjun-paul", "name": "Arjun Paul", "role": "Founder", "bio": "Founded Zoko after building a commerce business on WhatsApp. The team turned its experience into a product for merchants."}
+    ]
+  },
+  {
+    "company": "SuperKalam", "sector": "Edtech", "location": "Bengaluru, India", "color": "lavender",
+    "source": "https://www.ycombinator.com/companies/superkalam", "site": "https://superkalam.com",
+    "productFocus": "AI-assisted mentoring and personalised exam preparation",
+    "summary": "SuperKalam uses AI to give students more personalised support while preparing for competitive exams.",
+    "topics": ["Machine learning", "Python", "Product engineering"],
+    "founders": [
+      {"id": "vimal-singh-rathore", "name": "Vimal Singh Rathore", "role": "Founder & CEO", "bio": "Previously built Coursavy and was an early team member and growth leader at Unacademy.", "experience": ["Coursavy", "Unacademy"]}
+    ]
+  },
+  {
+    "company": "Zepto", "sector": "Quick commerce", "location": "India", "color": "lavender",
+    "source": "https://www.ycombinator.com/companies/zepto", "site": "https://www.zeptonow.com",
+    "productFocus": "fast grocery delivery through a network of micro-warehouses",
+    "summary": "Zepto runs a quick-commerce grocery service through a network of small local warehouses in India.",
+    "topics": ["E-commerce", "Logistics", "Data engineering", "Backend"],
+    "founders": [
+      {"id": "aadit-palicha", "name": "Aadit Palicha", "role": "Founder", "bio": "Co-founded Zepto, whose grocery-delivery model uses local micro-warehouses."}
+    ]
+  },
+  {
+    "company": "Khatabook", "sector": "Fintech", "location": "Bengaluru, India", "color": "peach",
+    "source": "https://www.ycombinator.com/companies/khatabook", "site": "https://khatabook.com",
+    "productFocus": "digital bookkeeping and financial services for small merchants",
+    "summary": "Khatabook helps business owners record credit and debit transactions using a digital ledger.",
+    "topics": ["Fintech", "SQL", "Product engineering"],
+    "founders": [
+      {"id": "ravish-naresh", "name": "Ravish Naresh", "role": "Founder & CEO", "bio": "Founded Khatabook to help small Indian merchants move their day-to-day ledger work onto a phone."}
+    ]
+  },
+  {
+    "company": "RocketSDR", "sector": "B2B SaaS", "location": "Bengaluru, India", "color": "blue",
+    "source": "https://www.ycombinator.com/companies/snazzy", "site": "https://rocketsdr.ai",
+    "productFocus": "software that supports prospect research and sales outreach",
+    "summary": "RocketSDR builds an AI-assisted prospect research and outbound workflow for sales teams.",
+    "topics": ["Machine learning", "Data engineering", "APIs", "Product engineering"],
+    "founders": [
+      {"id": "ayush-pateria", "name": "Ayush Pateria", "role": "Founder", "bio": "Founder and software builder working on RocketSDR’s sales outreach platform."}
+    ]
+  }
+]
