@@ -5,6 +5,11 @@
     "productFocus": "privacy-preserving verification for education, employment and retail loyalty",
     "summary": "Reclaim Protocol uses cryptographic proofs to verify real-world records while keeping underlying personal data private.",
     "topics": ["Developer tools", "APIs", "Security", "Backend", "Open source"],
+    "engineering": [
+      {"title": "Reclaim JavaScript SDK", "url": "https://github.com/reclaimprotocol/reclaim-js-sdk", "subject": "JavaScript SDK", "fact": "The SDK gives JavaScript applications a way to request proofs through Reclaim.", "topics": ["JavaScript", "TypeScript", "Developer tools", "Open source"]},
+      {"title": "Reclaim integration guide", "url": "https://docs.reclaimprotocol.org/", "subject": "verification flow", "fact": "The integration guide walks through selecting a data source, requesting a proof, and verifying it.", "topics": ["APIs", "Backend", "Security"]}
+    ],
+    "publicContact": {"address": "support@reclaimprotocol.org", "type": "Published technical support inbox", "source": "https://docs.reclaimprotocol.org/", "checkedOn": "2026-12-05", "verification": "Domain MX observed. Mailbox unverified."},
     "founders": [
       {"id": "madhavan-malolan", "name": "Madhavan Malolan", "role": "Founder", "bio": "Leads product, engineering and research at Reclaim Protocol. His team applies cryptography to make third-party verification more accessible."},
       {"id": "sriharsha-karamchati", "name": "Sriharsha Karamchati", "role": "Co-founder", "bio": "Works on zkTLS, verifiable AI sessions and authentication for agents."}
@@ -16,6 +21,9 @@
     "productFocus": "payment infrastructure for Indian businesses, from checkout to payouts",
     "summary": "Razorpay started with online payments and expanded into payments and banking products for Indian businesses.",
     "topics": ["Fintech", "APIs", "Backend", "Security"],
+    "engineering": [
+      {"title": "Razorpay webhooks guide", "url": "https://razorpay.com/docs/webhooks/", "subject": "payment webhooks", "fact": "Its webhook integration lets merchants receive payment events without repeatedly polling the API.", "topics": ["APIs", "Backend", "Fintech"]}
+    ],
     "founders": [
       {"id": "harshil-mathur", "name": "Harshil Mathur", "role": "Co-founder & CEO", "bio": "Started Razorpay with Shashank Kumar in 2014 to make online payments accessible to Indian startups and small businesses."},
       {"id": "shashank-kumar", "name": "Shashank Kumar", "role": "Co-founder", "bio": "Co-founded Razorpay and helped build its early payments product for Indian businesses."}
@@ -27,6 +35,9 @@
     "productFocus": "payments and banking infrastructure for Indian businesses",
     "summary": "Cashfree builds payment and banking infrastructure and integrates with merchant platforms including Shopify and Wix.",
     "topics": ["Fintech", "APIs", "Backend", "E-commerce"],
+    "engineering": [
+      {"title": "Cashfree payments webhook overview", "url": "https://www.cashfree.com/docs/payments/online/webhooks/overview", "subject": "payments integration", "fact": "The webhook guide covers payment failures, refunds and disputes as separate event types.", "topics": ["APIs", "Backend", "Fintech"]}
+    ],
     "founders": [
       {"id": "akash-sinha", "name": "Akash Sinha", "role": "Founder", "bio": "Co-founded Cashfree Payments. The company builds payment infrastructure and integrations for digital businesses in India."},
       {"id": "reeju-datta", "name": "Reeju Datta", "role": "Founder", "bio": "Co-founded Cashfree Payments, a payments infrastructure company that participated in YC Summer 2017."}
@@ -69,6 +80,9 @@
     "productFocus": "WhatsApp commerce integrations for Shopify merchants",
     "summary": "Zoko connects WhatsApp conversations to commerce workflows for Shopify merchants.",
     "topics": ["E-commerce", "APIs", "Product engineering"],
+    "engineering": [
+      {"title": "Zoko’s Shopify integration guide", "url": "https://www.zoko.io/learning-article/how-to-connect-your-shopify-store", "subject": "Shopify integration", "fact": "The integration syncs store data so Shopify merchants can send order and shipping updates through WhatsApp.", "topics": ["APIs", "E-commerce", "Product engineering"]}
+    ],
     "publicContact": {"address": "founders@zoko.io", "type": "Published shared founders inbox", "source": "https://www.ycombinator.com/companies/zoko", "checkedOn": "2026-12-05", "verification": "Domain MX observed. Mailbox unverified."},
     "founders": [
       {"id": "arjun-paul", "name": "Arjun Paul", "role": "Founder", "bio": "Founded Zoko after building a commerce business on WhatsApp. The team turned its experience into a product for merchants."}
@@ -112,6 +126,50 @@
     "topics": ["Machine learning", "Data engineering", "APIs", "Product engineering"],
     "founders": [
       {"id": "ayush-pateria", "name": "Ayush Pateria", "role": "Founder", "bio": "Founder and software builder working on RocketSDR’s sales outreach platform."}
+    ]
+  },
+  {
+    "company": "Pixxel", "sector": "Space & data", "location": "Bengaluru, India", "color": "lavender",
+    "source": "https://www.pixxel.space/team", "site": "https://www.pixxel.space",
+    "locationSource": "https://www.pixxel.space/about-us",
+    "productFocus": "hyperspectral satellite imagery and software for studying Earth",
+    "summary": "Pixxel combines Earth-observation satellites with software that makes hyperspectral imagery usable.",
+    "topics": ["Geospatial data", "Data engineering", "Product engineering", "APIs"],
+    "engineering": [
+      {"title": "Pixxel hyperspectral imagery specification", "url": "https://support.pixxel.space/hc/en-us/article_attachments/25017980700828#page=33", "subject": "hyperspectral imagery products", "fact": "The product specification describes how customers can access imagery through Aurora and a developer API.", "topics": ["Geospatial data", "Data engineering", "APIs"]}
+    ],
+    "founders": [
+      {"id": "awais-ahmed", "name": "Awais Ahmed", "role": "Founder & CEO", "bio": "Leads Pixxel, which develops satellite imagery and Earth-observation software."},
+      {"id": "kshitij-khandelwal", "name": "Kshitij Khandelwal", "role": "Founder & CTO", "bio": "Leads technology at Pixxel, whose engineering teams develop sensors, spacecraft and software."}
+    ]
+  },
+  {
+    "company": "SigNoz", "sector": "Developer tools", "location": "India engineering team", "color": "amber",
+    "source": "https://www.ycombinator.com/companies/signoz", "site": "https://signoz.io",
+    "locationSource": "https://signoz.io/careers/",
+    "productFocus": "open-source application observability",
+    "summary": "SigNoz builds an open-source observability platform for monitoring and troubleshooting applications. It lists engineering roles in India.",
+    "topics": ["Developer tools", "Open source", "Observability", "Backend"],
+    "engineering": [
+      {"title": "SigNoz documentation", "url": "https://signoz.io/docs/introduction/", "subject": "OpenTelemetry-based observability", "fact": "The documentation connects application monitoring workflows to OpenTelemetry and offers a self-hosted option.", "topics": ["Observability", "Open source", "Developer tools"]}
+    ],
+    "founders": [
+      {"id": "pranay-prateek", "name": "Pranay Prateek", "role": "Founder", "bio": "Co-founded SigNoz, an open-source alternative to hosted application monitoring products."},
+      {"id": "ankit-nayan", "name": "Ankit Nayan", "role": "Founder", "bio": "Co-founded SigNoz and works on the product’s open-source observability platform."}
+    ]
+  },
+  {
+    "company": "Volopay", "sector": "Fintech", "location": "Bengaluru, India", "color": "mint",
+    "source": "https://www.ycombinator.com/companies/volopay", "site": "https://www.volopay.com/in/",
+    "productFocus": "corporate spending, bill payments and finance operations",
+    "summary": "Volopay combines expense management, payments and accounting integrations for finance teams.",
+    "topics": ["Fintech", "Data engineering", "Product engineering"],
+    "engineering": [
+      {"title": "Volopay accounting integrations", "url": "https://www.volopay.com/accounts-payable/", "subject": "accounting integrations", "fact": "Its accounts payable product syncs invoice and payment records to systems including Xero and NetSuite.", "topics": ["Data engineering", "Fintech", "Product engineering"]}
+    ],
+    "founders": [
+      {"id": "rajith-shaji", "name": "Rajith Shaji", "role": "Founder", "bio": "Co-founded Volopay, a corporate spend management and payments platform."},
+      {"id": "rajesh-raikwar", "name": "Rajesh Raikwar", "role": "Founder", "bio": "Co-founded Volopay, which builds corporate card and payment workflows for finance teams."}
     ]
   }
 ]

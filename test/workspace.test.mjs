@@ -56,8 +56,8 @@ test('CV to edited draft, local SMTP receipt and persisted outcome', { timeout: 
     const first = await fetch(`${base}/api/state`);
     const cookie = first.headers.get('set-cookie').split(';')[0];
     const state = await first.json();
-    assert.equal(state.companyCount, 11);
-    assert.equal(state.founders.length, 15);
+    assert.equal(state.companyCount, 14);
+    assert.equal(state.founders.length, 21);
     async function request(path, method = 'GET', body, type = 'application/json', session = cookie) {
       const response = await fetch(`${base}/api/${path}`, {
         method, headers: { Cookie: session, 'Content-Type': type },
@@ -71,16 +71,23 @@ test('CV to edited draft, local SMTP receipt and persisted outcome', { timeout: 
     assert.equal(pdf.body.skills, 'React, APIs');
     const txt = await request('extract', 'POST', 'Name: Mira Sharma\nInterests: E-commerce\nCity: Bengaluru', 'text/plain');
     assert.equal(txt.body.interests, 'E-commerce');
-    const saved = await request('profile', 'PUT', { ...pdf.body, interests: txt.body.interests, city: txt.body.city });
+    const project = 'I built a Shopify order dashboard driven by a REST API.';
+    const saved = await request('profile', 'PUT', { ...pdf.body, interests: txt.body.interests, city: txt.body.city, project });
     assert.equal(saved.status, 200);
     const founder = 'arjun-paul';
+    const matched = (await request('state')).body.founders.find(({ id }) => id === founder);
+    assert.deepEqual(matched.reasons.find(({ kind }) => kind === 'Project fit'), { kind: 'Project fit', values: ['APIs'], points: 12 });
     await request(`founders/${founder}/save`, 'PUT', { saved: true });
     const generated = await request(`founders/${founder}/draft`, 'POST');
     assert.match(generated.body.body, /Mira Sharma/);
-    assert.match(generated.body.body, /WhatsApp commerce/);
+    assert.match(generated.body.body, /Shopify integration/);
+    assert.match(generated.body.body, /Shopify order dashboard/);
+    assert.match(generated.body.context.url, /how-to-connect-your-shopify-store$/);
     const path = `drafts/${generated.body.id}`;
+    assert.equal((await request(`${path}/receipt`)).status, 404);
     const edit = await request(path, 'PUT', { subject: 'A brief hello', body: 'Hi Arjun, this is a sandbox test.' });
     assert.equal(edit.body.subject, 'A brief hello');
+    assert.deepEqual(edit.body.context, generated.body.context);
     assert.equal((await request(path, 'PUT', { subject: 'X', body: 'Y' }, 'application/json', 'no-session')).status, 404);
     const captured = await request(`${path}/send`, 'POST');
     assert.equal(captured.status, 200, JSON.stringify(captured.body));
@@ -88,10 +95,16 @@ test('CV to edited draft, local SMTP receipt and persisted outcome', { timeout: 
     const repeat = await request(`${path}/send`, 'POST');
     assert.equal(repeat.body.received, captured.body.received);
     assert.equal((await request(path, 'PUT', { subject: 'X', body: 'Y' })).status, 409);
+    assert.equal((await request(`${path}/receipt`, 'GET', undefined, 'application/json', 'no-session')).status, 404);
+    const download = await fetch(`${base}/api/${path}/receipt`, { headers: { Cookie: cookie } });
+    assert.equal(download.headers.get('content-type'), 'message/rfc822');
+    assert.match(download.headers.get('content-disposition'), /relay-arjun-paul\.eml/);
+    const exported = await download.text();
     const db = new DatabaseSync(join(directory, 'relay.sqlite'), { readOnly: true });
     try {
       const receipts = db.prepare('SELECT content FROM receipts').all();
       assert.equal(receipts.length, 1);
+      assert.equal(exported, receipts[0].content);
       assert.match(receipts[0].content, /To: review@relay\.test/i);
       assert.match(receipts[0].content, /Subject: A brief hello/i);
       assert.match(receipts[0].content, /this is a sandbox test/i);

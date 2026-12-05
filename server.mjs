@@ -23,6 +23,7 @@ db.exec(`
     body TEXT NOT NULL, updated TEXT NOT NULL, UNIQUE(workspace, founder)
   );
   CREATE TABLE IF NOT EXISTS receipts (draft TEXT PRIMARY KEY, content TEXT NOT NULL, received TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS draft_context (draft TEXT PRIMARY KEY, evidence TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS outcomes (
     draft TEXT PRIMARY KEY, status TEXT NOT NULL, note TEXT NOT NULL, updated TEXT NOT NULL
   );
@@ -134,8 +135,13 @@ function workspace(request, response) {
 }
 
 const pending = new Set();
-const draftQuery = `SELECT d.*, r.received, o.status, o.note, o.updated AS outcomeUpdated
-  FROM drafts d LEFT JOIN receipts r ON r.draft = d.id LEFT JOIN outcomes o ON o.draft = d.id`;
+const draftQuery = `SELECT d.*, r.received, o.status, o.note, o.updated AS outcomeUpdated, c.evidence
+  FROM drafts d LEFT JOIN receipts r ON r.draft = d.id LEFT JOIN outcomes o ON o.draft = d.id
+  LEFT JOIN draft_context c ON c.draft = d.id`;
+const draftResponse = (row) => {
+  const { evidence, ...draft } = row;
+  return { ...draft, context: evidence ? JSON.parse(evidence) : null };
+};
 
 async function extract(request) {
   const type = request.headers['content-type']?.split(';')[0];
@@ -177,7 +183,7 @@ async function api(request, response, path) {
     return send(response, 200, {
       profile, founders: rankFounders(profile, founders), companyCount: directory.length, inbox,
       saved: all('SELECT founder FROM saved WHERE workspace = ?', id).map(({ founder }) => founder),
-      drafts: all(`${draftQuery} WHERE d.workspace = ? ORDER BY d.updated DESC`, id),
+      drafts: all(`${draftQuery} WHERE d.workspace = ? ORDER BY d.updated DESC`, id).map(draftResponse),
     });
   }
   if (path === '/api/extract' && request.method === 'POST') return send(response, 200, await extract(request));
@@ -200,16 +206,35 @@ async function api(request, response, path) {
       return send(response, 200, { saved: keep === true });
     }
     if (action === 'draft' && request.method === 'POST') {
-      const { subject, body } = composeDraft(profile, person);
-      run('INSERT OR IGNORE INTO drafts VALUES (?, ?, ?, ?, ?, ?)', randomUUID(), id, key, subject, body, now());
-      return send(response, 200, query(`${draftQuery} WHERE d.workspace = ? AND d.founder = ?`, id, key));
+      const { subject, body, context } = composeDraft(profile, person);
+      const draftId = randomUUID();
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const result = run('INSERT OR IGNORE INTO drafts VALUES (?, ?, ?, ?, ?, ?)', draftId, id, key, subject, body, now());
+        if (result.changes) run('INSERT INTO draft_context VALUES (?, ?)', draftId, JSON.stringify(context));
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      return send(response, 200, draftResponse(query(`${draftQuery} WHERE d.workspace = ? AND d.founder = ?`, id, key)));
     }
   }
-  const draftRoute = path.match(/^\/api\/drafts\/([a-f0-9-]{36})(?:\/(send|outcome))?$/);
+  const draftRoute = path.match(/^\/api\/drafts\/([a-f0-9-]{36})(?:\/(send|outcome|receipt))?$/);
   if (draftRoute) {
     const [, key, action] = draftRoute;
     const draft = getDraft(key);
     if (!draft) throw new HttpError(404, 'Draft not found.');
+    if (action === 'receipt' && request.method === 'GET') {
+      const receipt = query('SELECT content FROM receipts WHERE draft = ?', key);
+      if (!receipt) throw new HttpError(404, 'Capture a test email first.');
+      response.writeHead(200, {
+        'Content-Type': 'message/rfc822',
+        'Content-Disposition': `attachment; filename="relay-${draft.founder}.eml"`,
+        'Cache-Control': 'no-store',
+      });
+      return response.end(receipt.content);
+    }
     if (!action && request.method === 'PUT') {
       const input = await jsonBody(request);
       if (getDraft(key).received || pending.has(key)) throw new HttpError(409, 'This message is already being sent or captured.');
@@ -217,10 +242,10 @@ async function api(request, response, path) {
       const body = String(input.body ?? '').trim().slice(0, 7500);
       if (!subject || !body) throw new HttpError(422, 'Add a subject and message.');
       run('UPDATE drafts SET subject = ?, body = ?, updated = ? WHERE id = ?', subject, body, now(), key);
-      return send(response, 200, getDraft(key));
+      return send(response, 200, draftResponse(getDraft(key)));
     }
     if (action === 'send' && request.method === 'POST') {
-      if (draft.received) return send(response, 200, draft);
+      if (draft.received) return send(response, 200, draftResponse(draft));
       if (pending.has(key)) throw new HttpError(409, 'A test send is already in progress.');
       pending.add(key);
       try {
@@ -228,7 +253,7 @@ async function api(request, response, path) {
           from: 'Relay Sandbox <no-reply@relay.test>', to: inbox, subject: draft.subject, text: draft.body,
           headers: { 'X-Relay-Draft': key },
         });
-        return send(response, 200, getDraft(key));
+        return send(response, 200, draftResponse(getDraft(key)));
       } finally {
         pending.delete(key);
       }
@@ -239,7 +264,7 @@ async function api(request, response, path) {
       if (!['Test sent', 'Replied', 'Follow-up', 'Closed'].includes(status)) throw new HttpError(422, 'Choose a valid outcome.');
       run(`INSERT INTO outcomes VALUES (?, ?, ?, ?) ON CONFLICT(draft)
         DO UPDATE SET status = excluded.status, note = excluded.note, updated = excluded.updated`, key, status, String(note ?? '').trim().slice(0, 800), now());
-      return send(response, 200, getDraft(key));
+      return send(response, 200, draftResponse(getDraft(key)));
     }
   }
   throw new HttpError(404, 'This endpoint does not exist.');

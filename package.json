@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "contacts:check": "node scripts/check-contacts.mjs"
   },
   "dependencies": {
     "nodemailer": "^10.6.3",

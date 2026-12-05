@@ -39,6 +39,7 @@ let mobileOpen = false;
 let search = '';
 let sector = '';
 let order = 'match';
+let evidenceFilter = '';
 let limit = 9;
 let timer;
 
@@ -115,7 +116,7 @@ function founderRows(founders) {
   return `<div class="founder-table" role="table" aria-label="Founders ranked by relevance">
     <div class="founder-row table-labels" role="row"><span role="columnheader">Founder</span><span role="columnheader">Match signal</span><span role="columnheader">Score</span><span role="columnheader" class="visually-hidden">Actions</span></div>
     ${founders.map((person) => {
-      const reason = person.reasons[0];
+      const reason = person.reasons.find((item) => item.kind === 'Project fit') || person.reasons[0];
       return `<div class="founder-row" role="row">
         <div class="person-cell" role="cell">${avatar(person)}<div><button type="button" class="text-button person-name" data-action="person" data-value="${person.id}">${escapeHtml(person.name)}</button><small>${escapeHtml(person.role)} <span>·</span> ${escapeHtml(person.company)}</small></div></div>
         <div class="reason-cell" role="cell">${reason ? `<span class="reason">${escapeHtml(reason.values[0])}</span>${reason.values.length > 1 ? `<small>+${reason.values.length - 1}</small>` : ''}` : '<span class="muted">Company fit only</span>'}</div>
@@ -170,6 +171,7 @@ function discover() {
       <label class="search">${icon('search')}<span class="visually-hidden">Search founders</span><input type="search" id="founder-search" value="${escapeHtml(search)}" placeholder="Search name, startup, or skill"></label>
       <label class="filter"><span class="visually-hidden">Sector</span><select id="sector"><option value="">All sectors</option>${sectors.map((name) => `<option ${sector === name ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}</select></label>
       <label class="filter"><span class="visually-hidden">Sort by</span><select id="order"><option value="match" ${order === 'match' ? 'selected' : ''}>Best match</option><option value="company" ${order === 'company' ? 'selected' : ''}>Company A–Z</option></select></label>
+      <label class="filter"><span class="visually-hidden">Engineering evidence</span><select id="evidence-filter"><option value="">Any evidence</option><option value="source" ${evidenceFilter === 'source' ? 'selected' : ''}>Has engineering source</option><option value="project" ${evidenceFilter === 'project' ? 'selected' : ''}>Matches my project</option></select></label>
     </div><div id="results"></div></section>`;
 }
 
@@ -178,10 +180,13 @@ function renderResults() {
   if (!results) return;
   const filter = search.trim().toLowerCase();
   const founders = state.founders.filter((person) => (!sector || person.sector === sector)
-    && (!filter || [person.name, person.company, person.role, person.sector, person.location, ...person.topics].join(' ').toLowerCase().includes(filter)));
+    && (evidenceFilter !== 'source' || person.engineering.length)
+    && (evidenceFilter !== 'project' || person.engineering.some((source) => source.projectHits.length))
+    && (!filter || [person.name, person.company, person.role, person.sector, person.location, ...person.topics,
+      ...person.engineering.map((source) => source.title)].join(' ').toLowerCase().includes(filter)));
   if (order === 'company') founders.sort((a, b) => a.company.localeCompare(b.company) || a.name.localeCompare(b.name));
   results.innerHTML = `<p class="result-count" aria-live="polite">${countLabel(founders.length, 'founder')} · ${countLabel(new Set(founders.map((person) => person.company)).size, 'startup')}</p>
-    ${founders.length ? founderRows(founders.slice(0, limit)) : empty('search', 'No matching founders', 'Try another keyword or change the sector.')}
+    ${founders.length ? founderRows(founders.slice(0, limit)) : empty('search', 'No matching founders', 'Try another keyword or change the filters.')}
     ${founders.length > limit ? `<div class="load-more">${action('Show more founders', 'more')}</div>` : ''}`;
 }
 
@@ -258,8 +263,15 @@ function personDetails(person) {
     <section class="detail-block"><h3>Why this founder ranks here</h3>
     ${person.reasons.length ? `<ul class="match-reasons">${person.reasons.map((reason) => `<li><span>${escapeHtml(reason.kind)}<strong>${escapeHtml(reason.values.join(', '))}</strong></span><b>+${reason.points}</b></li>`).join('')}</ul>` : '<p>There’s no scored overlap with your current profile. You can still explore the company and write an introduction around its work.</p>'}</section>
     <section class="detail-block"><h3>Founder background</h3><p>${escapeHtml(person.bio)}</p><h3>Company focus</h3><p>${escapeHtml(person.summary)}</p><div class="topics">${person.topics.map((topic) => `<span class="reason">${escapeHtml(topic)}</span>`).join('')}</div></section>
-    ${person.publicContact ? `<section class="detail-block"><h3>Published contact</h3><p>${escapeHtml(person.publicContact.address)} · ${escapeHtml(person.publicContact.type)}<br>${escapeHtml(person.publicContact.verification)}</p></section>` : ''}
-    <div class="source-links"><a href="${escapeHtml(person.source)}" target="_blank" rel="noopener">Source profile ${icon('external', 15)}</a><a href="${escapeHtml(person.site)}" target="_blank" rel="noopener">Company website ${icon('external', 15)}</a></div>
+    ${person.engineering.length ? `<section class="detail-block"><h3>Engineering evidence</h3><div class="evidence-list">
+      ${person.engineering.map((item) => `<article class="evidence-card">
+        <a class="inline-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)} ${icon('external', 14)}</a>
+        <p>${escapeHtml(item.fact)}</p>
+        ${item.projectHits.length ? `<span class="reason">Project overlap: ${escapeHtml(item.projectHits.join(', '))}</span>` : ''}
+      </article>`).join('')}</div></section>` : ''}
+    ${person.publicContact ? `<section class="detail-block"><h3>Published contact</h3><p>${escapeHtml(person.publicContact.address)} · ${escapeHtml(person.publicContact.type)}<br>${escapeHtml(person.publicContact.verification)}</p>
+      <a class="inline-link" href="${escapeHtml(person.publicContact.source)}" target="_blank" rel="noopener">Contact source ${icon('external', 14)}</a></section>` : ''}
+    <div class="source-links"><a href="${escapeHtml(person.source)}" target="_blank" rel="noopener">Source profile ${icon('external', 15)}</a><a href="${escapeHtml(person.site)}" target="_blank" rel="noopener">Company website ${icon('external', 15)}</a>${person.locationSource ? `<a href="${escapeHtml(person.locationSource)}" target="_blank" rel="noopener">India operations ${icon('external', 15)}</a>` : ''}</div>
     <div class="dialog-actions"><button class="button secondary" data-action="save-person" data-value="${person.id}">${icon('bookmark', 16)} ${state.saved.includes(person.id) ? 'Remove from saved' : 'Save founder'}</button>
     ${existing?.received ? action('View activity', 'receipt', 'inbox', 'primary', existing.id) : action(existing ? 'Open draft' : 'Draft email', 'generate', 'mail', 'primary', person.id)}</div>`,
   `${escapeHtml(person.role)} at ${escapeHtml(person.company)}`);
@@ -272,6 +284,11 @@ function draftEditor(draft) {
     <form id="draft-form" data-id="${draft.id}">
       <div class="address-row"><span>About</span><strong>${escapeHtml(person.name)} · ${escapeHtml(person.company)}</strong></div>
       <div class="address-row"><span>To</span><strong>${state.inbox}</strong><span class="status-pill capture">Sandbox</span></div>
+      ${draft.context ? `<details class="message-preview draft-evidence"><summary>Sources used in the original draft</summary>
+        <a class="inline-link" href="${escapeHtml(draft.context.url)}" target="_blank" rel="noopener">${escapeHtml(draft.context.label)} ${icon('external', 14)}</a>
+        <p>${escapeHtml(draft.context.fact)}</p>
+        ${draft.context.project ? `<p><strong>Your confirmed project</strong><br>${escapeHtml(draft.context.project)}</p>` : ''}
+      </details>` : ''}
       <label>Subject<input name="subject" maxlength="180" value="${escapeHtml(draft.subject)}" required></label>
       <label>Message<textarea name="body" maxlength="7500" rows="10" required>${escapeHtml(draft.body)}</textarea></label>
       <div class="dialog-actions"><button type="submit" class="button secondary" value="save">Save draft</button><button type="submit" class="button primary" value="send">${icon('send', 17)} Send test email</button></div>
@@ -283,6 +300,7 @@ function receipt(draft) {
   openDialog('Outreach activity', `
     <div class="receipt-box">${icon('check', 21)}<div><strong>Captured in the local SMTP inbox</strong><small>${state.inbox} · ${dateLabel(draft.received)}</small></div></div>
     <details class="message-preview"><summary>${escapeHtml(draft.subject)}</summary><p>${escapeHtml(draft.body)}</p></details>
+    <div class="receipt-export"><a class="inline-link" href="/api/drafts/${draft.id}/receipt" download>Download captured email (.eml) ${icon('arrow', 15)}</a></div>
     <form id="outcome-form" data-id="${draft.id}">
       <label>Outcome<select name="status">${outcomes.map((status) => `<option ${(draft.status || 'Test sent') === status ? 'selected' : ''}>${status}</option>`).join('')}</select></label>
       <label>Notes<textarea name="note" rows="4" maxlength="800" placeholder="Add context or a next step.">${escapeHtml(draft.note)}</textarea></label>
@@ -323,7 +341,7 @@ function showGuide() {
 
 function showScoring() {
   openDialog('How matching works', `<p>Relay adds points for evidence shared between your background and the directory. A score is a ranking signal out of 100.</p>
-    <ul class="match-reasons"><li>Interests <b>18 each, up to 36</b></li><li>Skills <b>10 each, up to 40</b></li><li>Preferred location <b>8</b></li><li>Shared education <b>20</b></li><li>Past company <b>20</b></li></ul><p>Interest and skill tags refer to the company’s work. School and employer matches require explicit records about the person.</p>`);
+    <ul class="match-reasons"><li>Interests <b>18 each, up to 36</b></li><li>Skills <b>10 each, up to 40</b></li><li>Project overlap with an engineering source <b>12</b></li><li>Preferred location <b>8</b></li><li>Shared education <b>20</b></li><li>Past company <b>20</b></li></ul><p>Interest and skill tags refer to the company’s work. An engineering source is a public document or repository. School and employer matches require explicit records about the person.</p>`);
 }
 
 document.addEventListener('click', async (event) => {
@@ -396,6 +414,7 @@ document.addEventListener('change', (event) => {
   }
   if (event.target.id === 'sector') { sector = event.target.value; limit = 9; renderResults(); }
   if (event.target.id === 'order') { order = event.target.value; limit = 9; renderResults(); }
+  if (event.target.id === 'evidence-filter') { evidenceFilter = event.target.value; limit = 9; renderResults(); }
 });
 document.addEventListener('dragover', (event) => {
   const drop = event.target.closest('#drop');
