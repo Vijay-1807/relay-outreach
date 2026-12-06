@@ -15,6 +15,10 @@ npm start
 
 Open [Relay at localhost](http://127.0.0.1:4173/). No API keys, model downloads, mail accounts, or companion services are required.
 
+## Vercel reviewer demo
+
+Import this repository into Vercel. The included configuration runs `npm run build:vercel` and serves the generated `dist` directory. The hosted demo parses uploaded CVs in the browser and stores each workspace on that device. Its test inbox simulates delivery and generates a downloadable `.eml`. Run the local Node.js app to exercise SQLite and the actual loopback SMTP capture.
+
 ## Review the demo
 
 1. Open **Discover**, choose **Matches my project**, and search for **Zoko**. Open Arjun Paul’s profile. The demo candidate’s REST API project adds 12 points, and the profile links to Zoko’s Shopify integration guide.

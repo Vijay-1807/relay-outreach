@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import nodemailer from 'nodemailer';
 import { SMTPServer } from 'smtp-server';
+import { extractPdfText } from './lib/pdf-text.mjs';
 import { cleanProfile, composeDraft, demoProfile, extractFacts, rankFounders } from './lib/outreach.mjs';
 
 const directory = JSON.parse(readFileSync(new URL('./data/startups.json', import.meta.url), 'utf8'));
@@ -150,19 +151,10 @@ async function extract(request) {
   if (type === 'text/plain') {
     text = data.toString('utf8');
   } else if (type === 'application/pdf') {
-    let loading;
     try {
-      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-      loading = pdfjs.getDocument({ data: new Uint8Array(data), isEvalSupported: false, disableFontFace: true, verbosity: 0 });
-      const doc = await loading.promise;
-      for (let page = 1; page <= Math.min(doc.numPages, 10); page += 1) {
-        const content = await (await doc.getPage(page)).getTextContent();
-        text += content.items.map((item) => item.str + (item.hasEOL ? '\n' : ' ')).join('') + '\n';
-      }
+      text = await extractPdfText(await import('pdfjs-dist/legacy/build/pdf.mjs'), new Uint8Array(data));
     } catch {
       throw new HttpError(422, 'This PDF could not be read. Try a text-based PDF, a TXT file, or manual entry.');
-    } finally {
-      await loading?.destroy();
     }
   } else {
     throw new HttpError(415, 'Choose a PDF or TXT file.');

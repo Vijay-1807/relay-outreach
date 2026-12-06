@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "contacts:check": "node scripts/check-contacts.mjs"
   },
   "dependencies": {

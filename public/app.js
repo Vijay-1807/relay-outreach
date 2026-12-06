@@ -44,6 +44,7 @@ let limit = 9;
 let timer;
 
 async function api(path, method = 'GET', data) {
+  if (window.relayHosted) return window.relayHosted.api(path, method, data);
   const raw = data instanceof File;
   const response = await fetch(`/api/${path}`, {
     method,
@@ -232,7 +233,7 @@ function drafts() {
 function tracker() {
   const sent = sentDrafts();
   return `${pageHead('Outreach tracker', 'See captured test messages and log what happened next.')}
-  <div class="info-strip">${icon('inbox', 20)}<div><strong>Test inbox</strong><small>Receipts come from the local SMTP inbox. Replies and follow-ups are recorded by you.</small></div></div>
+  <div class="info-strip">${icon('inbox', 20)}<div><strong>Test inbox</strong><small>${window.relayHosted ? 'This demo stores test messages and outcomes in this browser.' : 'Receipts come from the local SMTP inbox. Replies and follow-ups are recorded by you.'}</small></div></div>
   ${sent.length ? `<section class="panel list">${sent.map((draft) => {
     const person = personBy(draft.founder);
     return `<article class="list-row">${avatar(person)}<div class="list-text"><h2>${escapeHtml(person.name)} <small>· ${escapeHtml(person.company)}</small></h2><p>${escapeHtml(draft.subject)} · ${dateLabel(draft.received)}</p></div><span class="status-pill capture">${escapeHtml(draft.status || 'Test sent')}</span>${action('View activity', 'receipt', 'inbox', 'secondary', draft.id)}</article>`;
@@ -298,9 +299,11 @@ function draftEditor(draft) {
 function receipt(draft) {
   const person = personBy(draft.founder);
   openDialog('Outreach activity', `
-    <div class="receipt-box">${icon('check', 21)}<div><strong>Captured in the local SMTP inbox</strong><small>${state.inbox} · ${dateLabel(draft.received)}</small></div></div>
+    <div class="receipt-box">${icon('check', 21)}<div><strong>${window.relayHosted ? 'Saved in the browser’s test inbox' : 'Captured in the local SMTP inbox'}</strong><small>${state.inbox} · ${dateLabel(draft.received)}</small></div></div>
     <details class="message-preview"><summary>${escapeHtml(draft.subject)}</summary><p>${escapeHtml(draft.body)}</p></details>
-    <div class="receipt-export"><a class="inline-link" href="/api/drafts/${draft.id}/receipt" download>Download captured email (.eml) ${icon('arrow', 15)}</a></div>
+    <div class="receipt-export">${window.relayHosted
+      ? `<button type="button" class="text-button inline-link" data-action="download-email" data-value="${draft.id}">Download test email (.eml) ${icon('arrow', 15)}</button>`
+      : `<a class="inline-link" href="/api/drafts/${draft.id}/receipt" download>Download captured email (.eml) ${icon('arrow', 15)}</a>`}</div>
     <form id="outcome-form" data-id="${draft.id}">
       <label>Outcome<select name="status">${outcomes.map((status) => `<option ${(draft.status || 'Test sent') === status ? 'selected' : ''}>${status}</option>`).join('')}</select></label>
       <label>Notes<textarea name="note" rows="4" maxlength="800" placeholder="Add context or a next step.">${escapeHtml(draft.note)}</textarea></label>
@@ -350,6 +353,7 @@ document.addEventListener('click', async (event) => {
   if (!button || button.disabled) return;
   const { action: key, value } = button.dataset;
   try {
+    if (key === 'download-email') window.relayHosted.download(value);
     if (key === 'menu') {
       mobileOpen = !mobileOpen;
       $('#sidebar').classList.toggle('open', mobileOpen);
